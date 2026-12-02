@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import AuthForm from '../components/auth/AuthForm';
+import { passwordRequirements, validNewPassword } from '../lib/password-policy';
 
 type ConsentVersion = { id: string; version: string; title: string; body: string; published_at: string };
 type ConsentEvent = { id: number; version_id: string; decision: 'agreed' | 'declined' | 'withdrawn'; recorded_at: string };
@@ -69,7 +70,9 @@ export default function AccountPage() {
 
   async function updatePassword(event: FormEvent) {
     event.preventDefault(); if (!supabase) return;
-    setBusy(true); setError(''); setMessage('');
+    setError(''); setMessage('');
+    if (!validNewPassword(newPassword)) { setError(passwordRequirements); return; }
+    setBusy(true);
     const { error: failure } = await supabase.auth.updateUser({ password: newPassword });
     if (failure) setError(failure.message); else { setNewPassword(''); setRecovery(false); setSearchParams(params => { params.delete('mode'); return params; }, { replace: true }); setMessage('Password updated.'); }
     setBusy(false);
@@ -111,7 +114,7 @@ export default function AccountPage() {
       {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
       {message && <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{message}</div>}
       {loading ? <p className="text-muted">Loading account…</p> : !supabase ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="text-xl font-semibold">Backend configuration needed</h2><p className="mt-2 text-sm text-muted">Set the public Supabase URL and publishable key, then rebuild the application.</p></section> : !session ?
-        <AuthForm returnTo={returnTo} initialMode={searchParams.get('mode') === 'register' ? 'register' : 'login'} /> : recovery ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="font-serif text-3xl">Choose a new password</h2><form onSubmit={updatePassword} className="mt-5 space-y-4"><label className="block text-sm font-medium">New password<input className={`${inputClass} mt-1.5`} type="password" minLength={12} required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label><button disabled={busy} className={buttonClass}>Update password</button></form></section> : !ready ? <section className="rounded-xl border border-border bg-white p-7"><p className="text-sm text-muted">{error ? 'Account data could not be loaded.' : 'Loading account data…'}</p>{error && <button className={`${buttonClass} mt-4`} onClick={() => void refresh(session.user.id)}>Try again</button>}</section> : !version ?
+        <AuthForm returnTo={returnTo} initialMode={searchParams.get('mode') === 'register' ? 'register' : 'login'} /> : recovery ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="font-serif text-3xl">Choose a new password</h2><form onSubmit={updatePassword} className="mt-5 space-y-4"><label className="block text-sm font-medium">New password<input className={`${inputClass} mt-1.5`} type="password" minLength={6} required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /><span className="mt-1 block text-xs text-muted">{passwordRequirements}</span></label><button disabled={busy} className={buttonClass}>Update password</button></form></section> : !ready ? <section className="rounded-xl border border-border bg-white p-7"><p className="text-sm text-muted">{error ? 'Account data could not be loaded.' : 'Loading account data…'}</p>{error && <button className={`${buttonClass} mt-4`} onClick={() => void refresh(session.user.id)}>Try again</button>}</section> : !version ?
         <section className="rounded-xl border border-border bg-white p-7"><h2 className="text-xl font-semibold">Consent is not available yet</h2><p className="mt-2 text-sm leading-6 text-muted">An administrator must publish an approved consent version before profile collection can begin. No profile information is being requested.</p></section> :
         <div className="space-y-5">
           <section className="rounded-xl border border-border bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.15em] text-olive">Consent · version {version.version}</p><h2 className="mt-2 font-serif text-3xl">{version.title}</h2><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-charcoal-soft">{version.body}</p>
