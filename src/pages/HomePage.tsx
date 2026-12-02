@@ -40,7 +40,6 @@ export default function HomePage() {
 
   return <div className="home">
     <a href="#main" className="home-skip">Skip to content</a>
-    <div className="home-topline"><div className="home-wrap"><span>FIELDWORK AFRICA</span><span>Research, with people at its heart.</span></div></div>
     <header className="home-header"><div className="home-wrap home-header-inner">
       <BrandLogo/>
       <nav aria-label="Main navigation" className="home-nav">
@@ -54,22 +53,29 @@ export default function HomePage() {
     <main id="main">
       <section className="home-hero home-wrap" aria-labelledby="home-title">
         <div className="home-hero-copy">
-          <p className="home-kicker"><span className="home-kicker-line"/> A FIELDWORK AFRICA INITIATIVE</p>
-          <h1 id="home-title">Take part in research<br/>that <em>listens.</em></h1>
-          <p className="home-intro">Explore Fieldwork Africa research projects, find out what’s involved and decide whether you’d like to take part.</p>
-          <div className="home-hero-actions"><a className="home-button home-button-red" href="#surveys">Explore projects <Arrow/></a><Link className="home-text-link" to="/account?mode=register">Create an account <span aria-hidden="true">↗</span></Link></div>
-          <div className="home-hero-note"><span className="home-note-number">YOUR CHOICE</span><span>Participation is voluntary.<br/>The choice is always yours.</span></div>
+          <p className="home-kicker"><span aria-hidden="true"/> A FIELDWORK AFRICA RESEARCH PLATFORM</p>
+          <h1 id="home-title">Take part.<br/><em>Make it count.</em></h1>
+          <p className="home-intro">Discover research projects, learn what’s involved, and take part in the ones that are right for you.</p>
+          <div className="home-hero-actions"><a className="home-button home-button-red" href="#surveys">Explore projects <Arrow/></a><Link className="home-button home-button-outline" to="/account?mode=register">Create account <Arrow/></Link></div>
+          <div className="home-hero-facts" aria-label="Participation at a glance">
+            <div><strong>Online</strong><span>Take part from your device</span></div>
+            <div><strong>Your choice</strong><span>Participation is voluntary</span></div>
+            <div><strong>Rewards vary</strong><span>See each project’s details</span></div>
+          </div>
         </div>
         <figure className="home-hero-figure">
-          <div className="home-image-frame"><img src={`${import.meta.env.BASE_URL}images/archive-heritage.jpg`} alt="An archival photograph of two people" fetchPriority="high"/></div>
-          <figcaption><span>FIELD NOTES <b> / </b> HISTORICAL IMAGES</span><span>Illustrative photograph</span></figcaption>
+          <div className="home-image-frame"><img src={`${import.meta.env.BASE_URL}images/archive-heritage.jpg`} alt="An archival photograph of two people" fetchPriority="high"/><div className="home-image-overlay"><span>FIELDWORK AFRICA</span><span>HISTORICAL IMAGES</span></div></div>
+          <figcaption><span>Research starts with people.</span><span>Illustrative photograph</span></figcaption>
         </figure>
       </section>
 
-      <div className="home-divider-strip"><div className="home-wrap"><span>PEOPLE &amp; RESEARCH</span><span className="home-divider-star" aria-hidden="true">✳</span><span>PARTICIPATION IS VOLUNTARY</span><span className="home-strip-last">A FIELDWORK AFRICA PROJECT</span></div></div>
+      <section id="how-it-works" className="home-section home-wrap home-process" aria-labelledby="process-title">
+        <div className="home-section-heading"><div><p className="home-section-label">HOW IT WORKS</p><h2 id="process-title">Three steps to take part<span className="home-red">.</span></h2></div><p>Know what to expect before you begin.</p></div>
+        <div className="home-steps">{steps.map(step=><article key={step.number}><span className="home-step-number">{step.number}</span><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
+      </section>
 
       <section id="surveys" className="home-section home-projects home-wrap" aria-labelledby="projects-title">
-        <div className="home-section-heading"><div><p className="home-section-label"><span>01</span> EXPLORE</p><h2 id="projects-title">Find a project<span className="home-red">.</span></h2></div><p>Every project is different. Read the details, then decide if you’d like to take part.</p></div>
+        <div className="home-section-heading"><div><p className="home-section-label">AVAILABLE RESEARCH</p><h2 id="projects-title">Find a project<span className="home-red">.</span></h2></div><p>Every project is different. Read the details, then decide if you’d like to take part.</p></div>
         <div className="home-project-list">
           {status==='loading' && <p role="status" className="home-directory-message">Loading projects…</p>}
           {status==='error' && <p role="alert" className="home-directory-message">We couldn’t load the project directory. <button className="home-inline-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></p>}
@@ -79,16 +85,11 @@ export default function HomePage() {
       </section>
 
       <section id="about" className="home-about" aria-labelledby="about-title"><div className="home-wrap home-about-grid">
-        <div className="home-about-image"><img src={`${import.meta.env.BASE_URL}images/archive-hero.jpg`} loading="lazy" alt="An archival group photograph"/><div className="home-image-caption"><span>ANOTHER PERSPECTIVE</span><span>Illustrative photograph</span></div></div>
-        <div className="home-about-copy"><p className="home-section-label"><span>02</span> WHY TAKE PART</p><h2 id="about-title">Good research begins with <em>listening.</em></h2><p>Fieldwork Africa connects people with research projects. Each project explains what it asks, what participation involves and whether a reward is offered.</p><p>Take the time to read the information and make the decision that feels right for you.</p><a href="#how-it-works" className="home-underlined-link">How participation works <Arrow/></a></div>
+        <div className="home-about-copy"><p className="home-section-label">ABOUT THE RESEARCH</p><h2 id="about-title">What you’re<br/>taking part in<span className="home-red">.</span></h2><p>Fieldwork Africa connects people with research projects. Each project explains its questions, who can participate and whether a reward is offered.</p><p>Read the project details and consent information before deciding to take part. You can save a draft and return while a project is active.</p><Link to="/account" className="home-underlined-link">Manage your account <Arrow/></Link></div>
+        <div className="home-about-image"><img src={`${import.meta.env.BASE_URL}images/archive-hero.jpg`} loading="lazy" alt="An archival group photograph"/><div className="home-image-caption"><span>PEOPLE &amp; PERSPECTIVES</span><span>Illustrative photograph</span></div></div>
       </div></section>
 
-      <section id="how-it-works" className="home-section home-wrap home-process" aria-labelledby="process-title">
-        <div className="home-section-heading"><div><p className="home-section-label"><span>03</span> GETTING STARTED</p><h2 id="process-title">A little more<br/><em>about the process.</em></h2></div><p>From your first visit to your final response, you’re in control of your participation.</p></div>
-        <div className="home-steps">{steps.map(step=><article key={step.number}><span className="home-step-number">{step.number}</span><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
-      </section>
-
-      <section id="questions" className="home-faq"><div className="home-wrap home-faq-grid"><div><p className="home-section-label"><span>04</span> BEFORE YOU BEGIN</p><h2>Questions<br/>&amp; answers<span className="home-red">.</span></h2><p className="home-faq-intro">A few things worth knowing before you take part.</p></div><div className="home-questions">{questions.map(item=><details key={item.q}><summary>{item.q}<span aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></div></section>
+      <section id="questions" className="home-faq"><div className="home-wrap home-faq-grid"><div><p className="home-section-label">GOOD TO KNOW</p><h2>Questions,<br/>answered<span className="home-red">.</span></h2><p className="home-faq-intro">A few things worth knowing before you take part.</p></div><div className="home-questions">{questions.map(item=><details key={item.q}><summary>{item.q}<span aria-hidden="true">+</span></summary><p>{item.a}</p></details>)}</div></div></section>
 
       <section className="home-cta"><div className="home-wrap home-cta-inner"><div><p>READY TO GET STARTED?</p><h2>Ready to<br/><em>take part?</em></h2></div><div className="home-cta-actions"><Link className="home-button home-button-light" to="/account?mode=register">Create an account <Arrow/></Link><Link to="/account" className="home-cta-signin">Already have an account? Sign in ↗</Link></div></div></section>
     </main>
