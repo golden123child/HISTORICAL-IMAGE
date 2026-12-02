@@ -4,8 +4,10 @@ import { countTotalUploaded } from './records';
 import { buildSurveyLink, recordToLinkSeed } from './id';
 
 function escapeCsv(value: unknown): string {
-  const s = value == null ? '' : String(value);
-  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  let s = value == null ? '' : String(value);
+  // Spreadsheet software can execute formula-looking cells even when CSV-quoted.
+  if (/^[\s\u0000-\u001f]*[=+@\-]/.test(s)) s = `'${s}`;
+  if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 

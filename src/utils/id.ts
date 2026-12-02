@@ -56,7 +56,7 @@ export function decodeLinkSeed(s: string): LinkSeed | null {
 }
 
 export function buildSurveyLink(token: string, seed: LinkSeed, origin?: string): string {
-  const base = origin || window.location.origin;
+  const base = (origin || new URL(import.meta.env.BASE_URL, window.location.origin).href).replace(/\/$/, '');
   return `${base}/survey/${token}?s=${encodeLinkSeed(seed)}`;
 }
 

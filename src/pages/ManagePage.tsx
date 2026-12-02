@@ -28,7 +28,7 @@ export default function ManagePage() {
   const [importRows, setImportRows] = useState<{ name?: string; phone?: string; email?: string; country?: string; region?: string; errors: string[] }[] | null>(null);
   const [recent, setRecent] = useState<ParticipantRecord[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
-  const baseUrl = window.location.origin;
+  const baseUrl = new URL(import.meta.env.BASE_URL, window.location.origin).href.replace(/\/$/, '');
 
   const flash = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(''), 3500); };
 
