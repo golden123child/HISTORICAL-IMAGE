@@ -1,3 +1,4 @@
+import BrandLogo from '../components/BrandLogo';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -89,7 +90,7 @@ export default function WorkspacePage() {
   }
 
   return <main className="min-h-screen bg-[#f7f6f5] text-charcoal"><div className="mx-auto max-w-6xl px-4 py-8 sm:px-7 sm:py-12">
-    <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border pb-7"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-olive">Fieldwork Africa</p><h1 className="mt-2 font-serif text-4xl sm:text-5xl">Survey workspace</h1><p className="mt-2 text-sm text-muted">Create thoughtful research. Keep your work organized.</p></div><nav className="flex gap-4 text-sm"><Link className="text-olive underline underline-offset-4" to="/payments">Payments</Link><Link className="text-olive underline underline-offset-4" to="/account">Account &amp; consent</Link><Link className="text-muted underline underline-offset-4" to="/settings/legal">Legal settings</Link></nav></header>
+    <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border pb-7"><div><BrandLogo/><h1 className="mt-2 font-serif text-4xl sm:text-5xl">Survey workspace</h1><p className="mt-2 text-sm text-muted">Create thoughtful research. Keep your work organized.</p></div><nav className="flex gap-4 text-sm"><Link className="text-olive underline underline-offset-4" to="/payments">Payments</Link><Link className="text-olive underline underline-offset-4" to="/account">Account &amp; consent</Link><Link className="text-muted underline underline-offset-4" to="/settings/legal">Legal settings</Link></nav></header>
     <div className="my-5 rounded-xl border border-border bg-white px-4 py-3 text-sm text-muted">This workspace currently supports text-response surveys. Configure rewards on a draft and list it publicly when ready.</div>
     {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}{notice && <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{notice}</div>}
     {loading ? <p className="text-muted">Loading workspace…</p> : !supabase ? <p>Configure Supabase to continue.</p> : !session ? <section className="rounded-2xl border border-border bg-white p-8"><h2 className="font-serif text-3xl">Welcome to your workspace</h2><p className="mt-2 text-sm text-muted">Sign in to manage surveys.</p><Link to="/account" className={`${button} mt-6 inline-block`}>Sign in</Link></section> :

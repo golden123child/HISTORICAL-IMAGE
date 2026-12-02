@@ -1,3 +1,4 @@
+import BrandLogo from '../components/BrandLogo';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -100,7 +101,7 @@ export default function AccountPage() {
   return <main className="min-h-screen bg-ivory-deep px-4 py-10 sm:py-16">
     <div className="mx-auto max-w-3xl">
       <div className="mb-8 flex items-start justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-olive">Fieldwork Africa</p><h1 className="mt-2 font-serif text-4xl">Participant account</h1><p className="mt-2 text-sm text-muted">Manage your details, consent and participation.</p></div>
+        <div><BrandLogo/><h1 className="mt-2 font-serif text-4xl">Participant account</h1><p className="mt-2 text-sm text-muted">Manage your details, consent and participation.</p></div>
         {session && <button className="text-sm text-muted underline underline-offset-4" onClick={() => { void supabase?.auth.signOut(); }}>Sign out</button>}
       </div>
       <p className="mb-5 text-sm"><Link to={returnTo} className="text-olive underline underline-offset-4">{returnTo === '/' ? '← Back to home' : returnTo.startsWith('/participate/') ? 'Return to survey' : 'Continue'}</Link></p>
