@@ -4,12 +4,15 @@ import { supabase } from '../../lib/supabase';
 type Mode = 'login' | 'register' | 'reset' | 'magic';
 const input = 'mt-1.5 w-full rounded-lg border border-border px-3 py-2.5 text-sm';
 const btn = 'rounded-lg bg-olive px-5 py-2.5 text-sm font-semibold text-white hover:bg-olive-light disabled:opacity-50';
-export function authRedirect(recovery = false): string {
+export function authRedirect(recovery = false, returnTo = '/'): string {
   const base = new URL(import.meta.env.BASE_URL, window.location.origin);
-  return new URL(recovery ? 'account?mode=recovery' : 'account', base).href;
+  const url = new URL('account', base);
+  if (recovery) url.searchParams.set('mode', 'recovery');
+  if (returnTo !== '/') url.searchParams.set('returnTo', returnTo);
+  return url.href;
 }
-export default function AuthForm() {
-  const [mode, setMode] = useState<Mode>('login');
+export default function AuthForm({returnTo, initialMode}: {returnTo: string; initialMode: 'login' | 'register'}) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,15 +26,15 @@ export default function AuthForm() {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
       } else if (mode === 'register') {
-        const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect() } });
+        const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: authRedirect(false, returnTo) } });
         if (error) throw error;
         setMessage('If your account can be registered, check your email for a confirmation link.');
       } else if (mode === 'magic') {
-        const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: authRedirect(), shouldCreateUser: false } });
+        const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: authRedirect(false, returnTo), shouldCreateUser: false } });
         if (error) throw error;
         setMessage('If an account exists, a sign-in link has been sent.');
       } else {
-        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect(true) });
+        const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: authRedirect(true, returnTo) });
         if (error) throw error;
         setMessage('If an account exists, a password reset link has been sent.');
       }

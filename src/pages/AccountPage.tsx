@@ -12,9 +12,9 @@ const inputClass = 'w-full rounded-lg border border-border bg-white px-3 py-2.5 
 const buttonClass = 'rounded-lg bg-olive px-5 py-2.5 text-sm font-semibold text-white hover:bg-olive-light disabled:opacity-50';
 
 export default function AccountPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedReturn = searchParams.get('returnTo') || '';
-  const returnTo = /^\/participate\/[0-9a-f-]{36}$/i.test(requestedReturn) ? requestedReturn : '/workspace';
+  const returnTo = /^\/participate\/[0-9a-f-]{36}$/i.test(requestedReturn) || ['/earnings', '/payments', '/workspace'].includes(requestedReturn) ? requestedReturn : '/';
   const [session, setSession] = useState<Session | null>(null);
   const sessionUserId = useRef<string | undefined>(undefined);
   sessionUserId.current = session?.user.id;
@@ -70,7 +70,7 @@ export default function AccountPage() {
     event.preventDefault(); if (!supabase) return;
     setBusy(true); setError(''); setMessage('');
     const { error: failure } = await supabase.auth.updateUser({ password: newPassword });
-    if (failure) setError(failure.message); else { setNewPassword(''); setRecovery(false); setMessage('Password updated.'); }
+    if (failure) setError(failure.message); else { setNewPassword(''); setRecovery(false); setSearchParams(params => { params.delete('mode'); return params; }, { replace: true }); setMessage('Password updated.'); }
     setBusy(false);
   }
 
@@ -100,16 +100,17 @@ export default function AccountPage() {
   return <main className="min-h-screen bg-ivory-deep px-4 py-10 sm:py-16">
     <div className="mx-auto max-w-3xl">
       <div className="mb-8 flex items-start justify-between gap-4">
-        <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-olive">Fieldwork Africa</p><h1 className="mt-2 font-serif text-4xl">Participant account</h1><p className="mt-2 text-sm text-muted">A first step toward a connected participant experience.</p></div>
+        <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-olive">Fieldwork Africa</p><h1 className="mt-2 font-serif text-4xl">Participant account</h1><p className="mt-2 text-sm text-muted">Manage your details, consent and participation.</p></div>
         {session && <button className="text-sm text-muted underline underline-offset-4" onClick={() => { void supabase?.auth.signOut(); }}>Sign out</button>}
       </div>
-      <p className="mb-5 text-sm"><Link to={returnTo} className="text-olive underline underline-offset-4">{returnTo === '/workspace' ? 'Go to survey workspace' : 'Return to survey'}</Link></p>
+      <p className="mb-5 text-sm"><Link to={returnTo} className="text-olive underline underline-offset-4">{returnTo === '/' ? '← Back to home' : returnTo.startsWith('/participate/') ? 'Return to survey' : 'Continue'}</Link></p>
+      {session && <nav className="mb-5 flex flex-wrap gap-4 text-sm"><Link className="text-olive underline" to="/#surveys">Browse surveys</Link><Link className="text-olive underline" to="/earnings">Earnings and payment details</Link><Link className="text-muted underline" to="/workspace">Research workspace</Link></nav>}
       <p className="mb-5 flex gap-4 text-xs text-muted"><Link className="underline" to="/legal/privacy">Privacy policy</Link><Link className="underline" to="/legal/terms">Terms and conditions</Link></p>
-      <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Development foundation only. The existing photo survey remains browser-local and is not connected to this account. Do not enter real sensitive information yet.</div>
+      
       {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
       {message && <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{message}</div>}
       {loading ? <p className="text-muted">Loading account…</p> : !supabase ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="text-xl font-semibold">Backend configuration needed</h2><p className="mt-2 text-sm text-muted">Set the public Supabase URL and publishable key, then rebuild the application.</p></section> : !session ?
-        <AuthForm /> : recovery ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="font-serif text-3xl">Choose a new password</h2><form onSubmit={updatePassword} className="mt-5 space-y-4"><label className="block text-sm font-medium">New password<input className={`${inputClass} mt-1.5`} type="password" minLength={12} required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label><button disabled={busy} className={buttonClass}>Update password</button></form></section> : !ready ? <section className="rounded-xl border border-border bg-white p-7"><p className="text-sm text-muted">{error ? 'Account data could not be loaded.' : 'Loading account data…'}</p>{error && <button className={`${buttonClass} mt-4`} onClick={() => void refresh(session.user.id)}>Try again</button>}</section> : !version ?
+        <AuthForm returnTo={returnTo} initialMode={searchParams.get('mode') === 'register' ? 'register' : 'login'} /> : recovery ? <section className="rounded-xl border border-border bg-white p-7"><h2 className="font-serif text-3xl">Choose a new password</h2><form onSubmit={updatePassword} className="mt-5 space-y-4"><label className="block text-sm font-medium">New password<input className={`${inputClass} mt-1.5`} type="password" minLength={12} required autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} /></label><button disabled={busy} className={buttonClass}>Update password</button></form></section> : !ready ? <section className="rounded-xl border border-border bg-white p-7"><p className="text-sm text-muted">{error ? 'Account data could not be loaded.' : 'Loading account data…'}</p>{error && <button className={`${buttonClass} mt-4`} onClick={() => void refresh(session.user.id)}>Try again</button>}</section> : !version ?
         <section className="rounded-xl border border-border bg-white p-7"><h2 className="text-xl font-semibold">Consent is not available yet</h2><p className="mt-2 text-sm leading-6 text-muted">An administrator must publish an approved consent version before profile collection can begin. No profile information is being requested.</p></section> :
         <div className="space-y-5">
           <section className="rounded-xl border border-border bg-white p-6 shadow-sm sm:p-8"><p className="text-xs font-semibold uppercase tracking-[.15em] text-olive">Consent · version {version.version}</p><h2 className="mt-2 font-serif text-3xl">{version.title}</h2><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-charcoal-soft">{version.body}</p>

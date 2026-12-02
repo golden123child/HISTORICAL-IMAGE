@@ -1,0 +1,46 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+const owner='11111111-1111-4111-8111-111111111111', participant='22222222-2222-4222-8222-222222222222', stranger='33333333-3333-4333-8333-333333333333', consent='44444444-4444-4444-8444-444444444444';
+test('manual rewards enforce isolation, profile snapshots, transitions and atomic bulk actions',async()=>{
+ const db=new PGlite();try{
+ await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key); grant usage on schema auth to authenticated; create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true),'')::uuid $$; insert into auth.users values ('${owner}'),('${participant}'),('${stranger}');`);
+ for(const name of ['20261202175644_hi_account_consent.sql','20261202175713_hi_surveys.sql','20261202184459_hi_manual_rewards.sql']) await db.exec(await readFile(`supabase/migrations/${name}`,'utf8'));
+ await db.exec(`insert into public.hi_consent_versions(id,version,title,body,published_at) values ('${consent}','test','Test','Synthetic',now()); set role authenticated; select set_config('request.jwt.claim.sub','${owner}',false);`);
+ const org=(await db.query<{id:string}>("select public.hi_create_organization('Test') id")).rows[0].id;
+ const survey=(await db.query<{id:string}>(`select public.hi_create_survey('${org}','Test survey','Description','Question',null) id`)).rows[0].id;
+ await db.exec(`select public.hi_set_survey_reward('${survey}',100,'NGN','cash','manual_review',true); select public.hi_set_survey_status('${survey}','active')`);
+ await assert.rejects(db.exec(`select public.hi_set_survey_reward('${survey}',200,'NGN','cash','submission',true)`),/draft/);
+ assert.equal((await db.query('select * from public.hi_public_survey_catalog()')).rows.length,1);
+ await db.exec(`select public.hi_set_survey_visibility('${survey}',false)`);
+ assert.equal((await db.query('select * from public.hi_public_survey_catalog()')).rows.length,0);
+ await db.exec(`select public.hi_set_survey_visibility('${survey}',true)`);
+ await db.exec(`select set_config('request.jwt.claim.sub','${participant}',false); select public.hi_record_consent('${consent}','agreed');`);
+ await db.exec(`select public.hi_save_survey_response('${survey}','draft',false)`);
+ assert.equal((await db.query('select * from public.hi_my_rewards()')).rows.length,0);
+ await db.exec(`select public.hi_save_survey_response('${survey}','final',true)`);
+ const reward=(await db.query<{id:string,status:string}>('select id,status from public.hi_my_rewards()')).rows[0];assert.equal(reward.status,'pending_review');
+ await assert.rejects(db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid],'approved_for_payment','')`),/Not authorized/);
+ await db.exec(`select public.hi_save_payment_profile('bank_transfer','{"account_name":"Test Person","account_number":"12345678","bank_name":"Test Bank"}')`);
+ await db.exec(`select set_config('request.jwt.claim.sub','${stranger}',false)`);
+ assert.equal((await db.query('select * from public.hi_payment_profiles')).rows.length,0);
+ assert.equal((await db.query('select * from public.hi_rewards')).rows.length,0);
+ await assert.rejects(db.exec(`select * from public.hi_payment_dashboard('${org}')`),/Not authorized/);
+ await assert.rejects(db.exec(`select public.hi_log_reward_export('${org}','csv')`),/Not authorized/);
+ await assert.rejects(db.exec(`select * from public.hi_reward_history('${org}')`),/Not authorized/);
+ await assert.rejects(db.exec(`select public.hi_set_survey_visibility('${survey}',false)`),/Not authorized/);
+ await db.exec(`select set_config('request.jwt.claim.sub','${owner}',false)`);
+ await assert.rejects(db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid,'00000000-0000-4000-8000-000000000000'::uuid],'approved_for_payment','')`),/could not be found/);
+ assert.equal((await db.query<{status:string}>(`select status from public.hi_payment_dashboard('${org}')`)).rows[0].status,'pending_review');
+ await db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid],'approved_for_payment','');`);
+ await db.exec(`select set_config('request.jwt.claim.sub','${participant}',false); select public.hi_save_payment_profile('cash_collection','{"collection_name":"Different"}'); select set_config('request.jwt.claim.sub','${owner}',false);`);
+ const snap=(await db.query<{payment_method:string,payment_details:{account_number:string}}>(`select payment_method,payment_details from public.hi_payment_dashboard('${org}')`)).rows[0];assert.equal(snap.payment_method,'bank_transfer');assert.equal(snap.payment_details.account_number,'12345678');
+ await assert.rejects(db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid],'paid','')`),/reference or reason/);
+ await db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid],'paid','transfer 123');`);
+ await assert.rejects(db.exec(`select public.hi_change_rewards(array['${reward.id}'::uuid],'paid','again')`),/Invalid reward transition/);
+ assert.equal((await db.query(`select * from public.hi_reward_history('${org}')`)).rows.length,3);
+ await db.exec(`select public.hi_log_reward_export('${org}','csv'); reset role;`);
+ const audits=await db.query<{action:string}>('select action from public.hi_reward_audit');assert.ok(audits.rows.some(a=>a.action==='export_csv'));assert.ok(audits.rows.some(a=>a.action==='reward_created'));assert.equal(audits.rows.filter(a=>a.action==='change_status').length,2);
+ }finally{await db.close();}
+});

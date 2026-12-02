@@ -46,7 +46,7 @@ export default function ParticipatePage() {
   }
 
   return <main className="min-h-screen bg-[#f7f6f5] px-4 py-10 sm:py-16"><div className="mx-auto max-w-2xl"><header className="mb-8"><p className="text-xs font-bold uppercase tracking-[.2em] text-olive">Fieldwork Africa</p><p className="mt-2 text-sm text-muted">A space for stories that matter.</p></header>
-    <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Development feature. Please do not submit real personal or sensitive information.</div>
+    
     {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
     {message && <div role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">{message}</div>}
     <section className="rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-9">

@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#FFFFFF" />
-    <meta name="description" content="Fieldwork Africa Historical Image Collection Survey - secure participant survey and management prototype." />
+    <meta name="description" content="Discover research projects and participate with Fieldwork Africa." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
       window.addEventListener('error', function(e) {
         var r = document.getElementById('root');
         if (r && r.innerHTML.trim() === '') {
-          r.innerHTML = '<div style="font-family:system-ui;padding:24px;max-width:720px;margin:40px auto"><h2 style="margin:0 0 12px">Survey failed to load</h2><pre style="white-space:pre-wrap;background:#f5f5f5;padding:12px;border-radius:8px;font-size:12px">' + (e.error && e.error.stack ? e.error.stack : e.message) + '</pre></div>';
+          r.textContent = 'The page could not be loaded. Please refresh and try again.';
         }
       });
       window.addEventListener('unhandledrejection', function(e) {
