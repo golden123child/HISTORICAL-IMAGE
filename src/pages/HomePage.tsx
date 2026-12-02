@@ -34,8 +34,8 @@ export default function HomePage() {
       <section className="home-hero home-wrap" aria-labelledby="home-title">
         <div className="home-hero-copy">
           <p className="home-kicker"><span aria-hidden="true"/> A FIELDWORK AFRICA RESEARCH PLATFORM</p>
-          <h1 id="home-title">Take part.<br/><em>Make it count.</em></h1>
-          <p className="home-intro">Discover research projects, learn what’s involved, and take part in the ones that are right for you.</p>
+          <h1 id="home-title">Share photographs.<br/><em>Support research.</em></h1>
+          <p className="home-intro">Fieldwork Africa is developing a historical image collection project. When collection opens, participants will be able to share photographs and information for research. Rewards, if offered, will depend on the project.</p>
           <div className="home-hero-actions"><Link className="home-button home-button-red" to="/projects">Explore projects <Arrow/></Link><Link className="home-button home-button-outline" to="/account?mode=register">Create account <Arrow/></Link></div>
           <div className="home-hero-facts" aria-label="Participation at a glance">
             <div><strong>Online</strong><span>Take part from your device</span></div>
