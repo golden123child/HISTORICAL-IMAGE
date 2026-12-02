@@ -1,11 +1,7 @@
 import BrandLogo from '../components/BrandLogo';
 import PhotoSlideshow from '../components/PhotoSlideshow';
-import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { Link } from 'react-router-dom';
 import './home.css';
-
-type Survey = { id: string; title: string; description: string; amount: number | null; currency: string | null; reward_type: string | null };
 
 const steps = [
   { number: '01', title: 'Create your account', text: 'Sign up, verify your email and review the consent information before taking part.' },
@@ -22,29 +18,12 @@ const questions = [
 function Arrow() { return <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h15m-6-6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>; }
 
 export default function HomePage() {
-  const location = useLocation();
-  const [surveys, setSurveys] = useState<Survey[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [retry, setRetry] = useState(0);
-  useEffect(() => { if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); }, [location.hash]);
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      if (!supabase) { setStatus('error'); return; }
-      const { data, error } = await supabase.rpc('hi_public_survey_catalog');
-      if (!active) return;
-      if (error) setStatus('error'); else { setSurveys((data || []) as Survey[]); setStatus('ready'); }
-    }
-    setStatus('loading'); void load();
-    return () => { active = false; };
-  }, [retry]);
-
   return <div className="home">
     <a href="#main" className="home-skip">Skip to content</a>
     <header className="home-header"><div className="home-wrap home-header-inner">
       <BrandLogo/>
       <nav aria-label="Main navigation" className="home-nav">
-        <a className="home-nav-desktop" href="#surveys">Projects</a>
+        <Link className="home-nav-desktop" to="/projects">Projects</Link>
         <a className="home-nav-desktop" href="#how-it-works">How it works</a>
         <a className="home-nav-desktop" href="#questions">FAQs</a>
         <Link className="home-nav-signin" to="/account">Sign in <span aria-hidden="true">↗</span></Link>
@@ -57,7 +36,7 @@ export default function HomePage() {
           <p className="home-kicker"><span aria-hidden="true"/> A FIELDWORK AFRICA RESEARCH PLATFORM</p>
           <h1 id="home-title">Take part.<br/><em>Make it count.</em></h1>
           <p className="home-intro">Discover research projects, learn what’s involved, and take part in the ones that are right for you.</p>
-          <div className="home-hero-actions"><a className="home-button home-button-red" href="#surveys">Explore projects <Arrow/></a><Link className="home-button home-button-outline" to="/account?mode=register">Create account <Arrow/></Link></div>
+          <div className="home-hero-actions"><Link className="home-button home-button-red" to="/projects">Explore projects <Arrow/></Link><Link className="home-button home-button-outline" to="/account?mode=register">Create account <Arrow/></Link></div>
           <div className="home-hero-facts" aria-label="Participation at a glance">
             <div><strong>Online</strong><span>Take part from your device</span></div>
             <div><strong>Your choice</strong><span>Participation is voluntary</span></div>
@@ -72,13 +51,12 @@ export default function HomePage() {
         <div className="home-steps">{steps.map(step=><article key={step.number}><span className="home-step-number">{step.number}</span><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
       </section>
 
-      <section id="surveys" className="home-section home-projects home-wrap" aria-labelledby="projects-title">
-        <div className="home-section-heading"><div><p className="home-section-label">AVAILABLE RESEARCH</p><h2 id="projects-title">Find a project<span className="home-red">.</span></h2></div><p>Every project is different. Read the details, then decide if you’d like to take part.</p></div>
-        <div className="home-project-list">
-          {status==='loading' && <p role="status" className="home-directory-message">Loading projects…</p>}
-          {status==='error' && <p role="alert" className="home-directory-message">We couldn’t load the project directory. <button className="home-inline-button" onClick={()=>setRetry(n=>n+1)}>Try again</button></p>}
-          {status==='ready' && surveys.length===0 && <div className="home-empty"><div><p className="home-empty-label">PROJECT DIRECTORY</p><h3>No projects are currently listed.</h3><p>If a research team has shared a project link with you, you can open it directly.</p></div><Link to="/account" className="home-empty-link">Go to your account <Arrow/></Link></div>}
-          {status==='ready' && surveys.length>0 && surveys.map((survey,index)=><article key={survey.id} className="home-project-row"><span className="home-project-number">{String(index+1).padStart(2,'0')}</span><div><p className="home-empty-label">AVAILABLE PROJECT</p><h3>{survey.title}</h3>{survey.description&&<p className="home-project-description">{survey.description}</p>}<p className="home-reward">{survey.amount!=null && Number(survey.amount)>0 ? `${survey.currency} ${Number(survey.amount).toFixed(2)}${survey.reward_type ? ` · ${survey.reward_type.replaceAll('_',' ')}` : ''}` : 'No reward listed'}</p></div><Link className="home-empty-link" to={`/participate/${survey.id}`}>View project <Arrow/></Link></article>)}
+      <section id="surveys" className="home-section home-values home-wrap" aria-labelledby="values-title">
+        <div className="home-section-heading"><div><p className="home-section-label">RESEARCH WITH YOU IN MIND</p><h2 id="values-title">Your voice matters<span className="home-red">.</span></h2></div><p>Good research starts with people and the perspectives they bring.</p></div>
+        <div className="home-values-grid">
+          <article><span>01</span><h3>Share your perspective</h3><p>Your experiences and views can help researchers better understand the world around us.</p></article>
+          <article><span>02</span><h3>Know what to expect</h3><p>Review the project details and consent information before deciding whether to take part.</p></article>
+          <article><span>03</span><h3>Take part your way</h3><p>Participation is voluntary. Choose projects that feel right for you and take your time.</p></article>
         </div>
       </section>
 
@@ -91,6 +69,6 @@ export default function HomePage() {
 
       <section className="home-cta"><div className="home-wrap home-cta-inner"><div><p>READY TO GET STARTED?</p><h2>Ready to<br/><em>take part?</em></h2></div><div className="home-cta-actions"><Link className="home-button home-button-light" to="/account?mode=register">Create an account <Arrow/></Link><Link to="/account" className="home-cta-signin">Already have an account? Sign in ↗</Link></div></div></section>
     </main>
-    <footer className="home-footer"><div className="home-wrap"><div className="home-footer-main"><div><BrandLogo/><p>Research that starts with people.</p></div><div className="home-footer-links"><a href="#surveys">Projects</a><Link to="/my-projects">My projects</Link><Link to="/workspace">Research workspace</Link><Link to="/legal/privacy">Privacy</Link><Link to="/legal/terms">Terms</Link></div></div><div className="home-footer-bottom"><span>FIELDWORK AFRICA</span><span>RESEARCH &amp; PARTICIPATION</span></div></div></footer>
+    <footer className="home-footer"><div className="home-wrap"><div className="home-footer-main"><div><BrandLogo/><p>Research that starts with people.</p></div><div className="home-footer-links"><Link to="/projects">Projects</Link><Link to="/my-projects">My projects</Link><Link to="/workspace">Research workspace</Link><Link to="/legal/privacy">Privacy</Link><Link to="/legal/terms">Terms</Link></div></div><div className="home-footer-bottom"><span>FIELDWORK AFRICA</span><span>RESEARCH &amp; PARTICIPATION</span></div></div></footer>
   </div>;
 }

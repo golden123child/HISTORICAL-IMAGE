@@ -128,3 +128,16 @@
   .home-footer-links { max-width: 320px; }
 }
 @media (prefers-reduced-motion: reduce) { .home * { transition: none; animation: none; } }
+
+/* A participant-focused introduction, in place of the homepage directory. */
+.home-values { border-top: 1px solid var(--rule); }
+.home-values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 37px; }
+.home-values-grid article { padding: 28px; border-radius: 12px; background: #f1eeea; }
+.home-values-grid article:first-child { background: #ba2027; color: #fff; }
+.home-values-grid span { display: block; font-size: 11px; font-weight: 700; opacity: .7; }
+.home-values-grid h3 { margin-top: 38px; font-size: 19px; letter-spacing: -.025em; }
+.home-values-grid p { margin: 12px 0 0; font-size: 13px; line-height: 1.75; color: var(--muted); }
+.home-values-grid article:first-child p { color: #f9e8e8; }
+.home-directory-page { min-height: 65vh; }
+.home-directory-page h1 { margin-top: 0; font-size: clamp(36px, 4vw, 52px); }
+@media (max-width: 700px) { .home-values-grid { grid-template-columns: 1fr; } .home-values-grid h3 { margin-top: 24px; } }

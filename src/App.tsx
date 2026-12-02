@@ -6,6 +6,7 @@ import ParticipatePage from './pages/ParticipatePage';
 import LegalAdminPage from './pages/LegalAdminPage';
 import LegalPage from './pages/LegalPage';
 import HomePage from './pages/HomePage';
+import ProjectsPage from './pages/ProjectsPage';
 import EarningsPage from './pages/EarningsPage';
 import PaymentsPage from './pages/PaymentsPage';
 
@@ -14,6 +15,7 @@ export default function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/projects" element={<ProjectsPage />} />
         <Route path="/my-projects" element={<MyProjectsPage />} />
         <Route path="/earnings" element={<EarningsPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
