@@ -1,4 +1,5 @@
 import BrandLogo from '../components/BrandLogo';
+import PhotoSlideshow from '../components/PhotoSlideshow';
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -63,10 +64,7 @@ export default function HomePage() {
             <div><strong>Rewards vary</strong><span>See each project’s details</span></div>
           </div>
         </div>
-        <figure className="home-hero-figure">
-          <div className="home-image-frame"><img src={`${import.meta.env.BASE_URL}images/archive-heritage.jpg`} alt="An archival photograph of two people" fetchPriority="high"/><div className="home-image-overlay"><span>FIELDWORK AFRICA</span><span>HISTORICAL IMAGES</span></div></div>
-          <figcaption><span>Research starts with people.</span><span>Illustrative photograph</span></figcaption>
-        </figure>
+        <PhotoSlideshow/>
       </section>
 
       <section id="how-it-works" className="home-section home-wrap home-process" aria-labelledby="process-title">
