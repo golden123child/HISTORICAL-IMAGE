@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import MyProjectsPage from './pages/MyProjectsPage';
 import AccountPage from './pages/AccountPage';
 import WorkspacePage from './pages/WorkspacePage';
 import ParticipatePage from './pages/ParticipatePage';
@@ -13,6 +14,7 @@ export default function App() {
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/my-projects" element={<MyProjectsPage />} />
         <Route path="/earnings" element={<EarningsPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
         <Route path="/account" element={<AccountPage />} />

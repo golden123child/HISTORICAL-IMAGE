@@ -14,7 +14,7 @@ const buttonClass = 'rounded-lg bg-olive px-5 py-2.5 text-sm font-semibold text-
 export default function AccountPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedReturn = searchParams.get('returnTo') || '';
-  const returnTo = /^\/participate\/[0-9a-f-]{36}$/i.test(requestedReturn) || ['/earnings', '/payments', '/workspace'].includes(requestedReturn) ? requestedReturn : '/';
+  const returnTo = /^\/participate\/[0-9a-f-]{36}$/i.test(requestedReturn) || ['/earnings', '/payments', '/workspace', '/my-projects'].includes(requestedReturn) ? requestedReturn : '/';
   const [session, setSession] = useState<Session | null>(null);
   const sessionUserId = useRef<string | undefined>(undefined);
   sessionUserId.current = session?.user.id;
@@ -104,7 +104,7 @@ export default function AccountPage() {
         {session && <button className="text-sm text-muted underline underline-offset-4" onClick={() => { void supabase?.auth.signOut(); }}>Sign out</button>}
       </div>
       <p className="mb-5 text-sm"><Link to={returnTo} className="text-olive underline underline-offset-4">{returnTo === '/' ? '← Back to home' : returnTo.startsWith('/participate/') ? 'Return to survey' : 'Continue'}</Link></p>
-      {session && <nav className="mb-5 flex flex-wrap gap-4 text-sm"><Link className="text-olive underline" to="/#surveys">Browse surveys</Link><Link className="text-olive underline" to="/earnings">Earnings and payment details</Link><Link className="text-muted underline" to="/workspace">Research workspace</Link></nav>}
+      {session && <nav className="mb-5 flex flex-wrap gap-4 text-sm"><Link className="text-olive underline" to="/#surveys">Browse surveys</Link><Link className="text-olive underline" to="/my-projects">My projects</Link><Link className="text-olive underline" to="/earnings">Earnings and payment details</Link><Link className="text-muted underline" to="/workspace">Research workspace</Link></nav>}
       <p className="mb-5 flex gap-4 text-xs text-muted"><Link className="underline" to="/legal/privacy">Privacy policy</Link><Link className="underline" to="/legal/terms">Terms and conditions</Link></p>
       
       {error && <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
