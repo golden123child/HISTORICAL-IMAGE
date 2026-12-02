@@ -25,30 +25,16 @@ export default function PhotoSlideshow() {
     if (!playing) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) setCurrent(index => (index + 1) % slides.length);
-    }, 6000);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [playing]);
 
   const slide = slides[current];
   const base = import.meta.env?.BASE_URL || '/';
-  const move = (step: number) => {
-    setPlaying(false);
-    setCurrent(index => (index + step + slides.length) % slides.length);
-  };
-
-  return <figure className="home-hero-figure" aria-roledescription="carousel" aria-label="Illustrative photographs from different eras" onMouseEnter={() => setPlaying(false)} onFocusCapture={() => setPlaying(false)}>
+  return <figure className="home-hero-figure" aria-roledescription="carousel" aria-label="Illustrative photographs from different eras" onFocusCapture={() => setPlaying(false)}>
     <div className="home-image-frame" role="group" aria-roledescription="slide" aria-label={`${current + 1} of ${slides.length}: ${slide.category}`}>
       <img key={slide.src} src={`${base}images/${slide.src}`} alt={slide.alt} fetchPriority={current === 0 ? 'high' : 'auto'} />
-      <div className="home-image-overlay" aria-hidden="true"><span>FIELDWORK AFRICA</span><span>{slide.category}</span></div>
     </div>
-    <figcaption className="home-slideshow-caption">
-      <div><strong>{slide.category}</strong><span>Illustrative photograph{slide.credit && <> · <a href={slide.credit.url} target="_blank" rel="noreferrer">{slide.credit.name}</a></>}</span></div>
-      <div className="home-slideshow-controls" aria-label="Slideshow controls">
-        <button type="button" onClick={() => move(-1)} aria-label="Previous photograph">←</button>
-        <span className="home-slide-count" aria-live={playing ? 'off' : 'polite'}>{current + 1} / {slides.length}</span>
-        <button type="button" onClick={() => move(1)} aria-label="Next photograph">→</button>
-        <button type="button" className="home-slideshow-play" onClick={() => setPlaying(value => !value)} aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}>{playing ? 'Pause' : 'Play'}</button>
-      </div>
-    </figcaption>
+    <button type="button" className="home-slideshow-pause" onClick={() => setPlaying(value => !value)}>{playing ? 'Pause slideshow' : 'Resume slideshow'}</button>
   </figure>;
 }
