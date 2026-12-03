@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BrandLogo from '../components/BrandLogo';
+import PlatformControls from '../components/PlatformControls';
 import { useSession } from '../hooks/useSession';
 import { supabase } from '../lib/supabase';
 
@@ -34,7 +35,8 @@ export default function AdminPage() {
         <section className={card}><p className="text-xs font-bold uppercase tracking-widest text-olive">02 · Governance</p><h2 className="mt-4 font-serif text-2xl">Consent &amp; legal</h2><p className="mt-3 text-sm leading-6 text-muted">Publish versioned consent, privacy and terms documents. Review the wording before publishing.</p><Link className={link} to="/settings/legal">Manage documents →</Link></section>
         <section className={card}><p className="text-xs font-bold uppercase tracking-widest text-olive">03 · Rewards</p><h2 className="mt-4 font-serif text-2xl">Payment review</h2><p className="mt-3 text-sm leading-6 text-muted">Review reward records for organizations you manage. Payments are made outside this site.</p><Link className={link} to="/payments">Review rewards →</Link></section>
       </div>
-      <section className="mt-6 rounded-2xl border border-border bg-white p-6"><h2 className="font-serif text-2xl">Still being built</h2><p className="mt-2 text-sm leading-6 text-muted">Question-by-question photo collection and AI checks are not live. This area does not yet provide user management, automated payments, or all-platform organization controls.</p></section>
+      <PlatformControls key={session.user.id} />
+      <section className="mt-6 rounded-2xl border border-border bg-white p-6"><h2 className="font-serif text-2xl">Still being built</h2><p className="mt-2 text-sm leading-6 text-muted">Question-by-question photo collection and AI checks are not live. This area does not yet provide user management, automated payments, or unrestricted access to every organization’s participant data.</p></section>
     </>}
   </div></main>;
 }

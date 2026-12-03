@@ -5,7 +5,7 @@ const browser=await chromium.launch({args:chrome.args,executablePath:await chrom
 const jwt = [Buffer.from(JSON.stringify({alg:'none',typ:'JWT'})).toString('base64url'),Buffer.from(JSON.stringify({sub:'11111111-1111-4111-8111-111111111111',exp:Math.floor(Date.now()/1000)+3600,role:'authenticated'})).toString('base64url'),'signature'].join('.');
 for (const width of [1280,390]) {
  const context=await browser.newContext({viewport:{width,height:900}});const page=await context.newPage();
- let allowAdmin=true;let loginCalls=0;let logoutCalls=0;let denyLogin=true;let denyLogout=true;
+ let allowAdmin=true;let loginCalls=0;let logoutCalls=0;let denyLogin=true;let denyLogout=true;let surveyStatus='active';let pauseCalls=0;
  await page.route('**/auth/v1/**',async route=>{
   const path=new URL(route.request().url()).pathname;
   if(path.endsWith('/token')){loginCalls++;if(denyLogin)return route.fulfill({status:400,json:{error:'invalid_grant',error_description:'Invalid login credentials'}});return route.fulfill({status:200,json:{access_token:jwt,token_type:'bearer',expires_in:3600,refresh_token:'fake-refresh-token',user:{id:'11111111-1111-4111-8111-111111111111',email:'tester@example.test',aud:'authenticated',role:'authenticated'}}});}
@@ -15,6 +15,9 @@ for (const width of [1280,390]) {
  await page.route('**/rest/v1/**',async route=>{
   const url=route.request().url();
   if(url.includes('/rpc/hi_is_platform_admin'))return route.fulfill({status:200,json:allowAdmin});
+  if(url.includes('/rpc/hi_platform_overview'))return route.fulfill({status:200,json:[{organizations:1,surveys:1,active_surveys:surveyStatus==='active'?1:0,submitted_responses:0}]});
+  if(url.includes('/rpc/hi_platform_surveys'))return route.fulfill({status:200,json:[{id:'33333333-3333-4333-8333-333333333333',organization_name:'Synthetic organization',title:'Example survey',status:surveyStatus,created_at:'2026-01-01T00:00:00Z'}]});
+  if(url.includes('/rpc/hi_platform_pause_survey')){pauseCalls++;surveyStatus='paused';return route.fulfill({status:204,body:''});}
   if(url.includes('/hi_profiles'))return route.fulfill({status:200,json:[]});
   return route.fulfill({status:200,json:[]});
  });
@@ -35,6 +38,9 @@ for (const width of [1280,390]) {
  await page.getByRole('button',{name:'Sign in',exact:false}).first().click();
  await page.getByRole('alert').waitFor(); assert.match(await page.getByRole('alert').innerText(),/Invalid login credentials/i); denyLogin=false; await page.getByLabel('Password').fill('synthetic-password');await page.getByRole('button',{name:'Sign in',exact:false}).first().click();
  await page.waitForURL('**/admin'); await page.getByRole('heading',{name:'Surveys & responses'}).waitFor();assert.equal(loginCalls,2);
+ await page.getByText('Example survey',{exact:true}).waitFor();await page.getByRole('button',{name:'Pause survey'}).click();
+ await page.getByLabel('Reason (recorded in the platform audit)').fill('Synthetic safety test');page.once('dialog',dialog=>dialog.accept());
+ await page.getByRole('button',{name:'Confirm pause'}).click();await page.getByText('Survey paused. This action was recorded in the platform audit.').waitFor();assert.equal(pauseCalls,1);assert.equal(await page.getByRole('button',{name:'Pause survey'}).count(),0);
  await page.goto('http://127.0.0.1:4184/account'); await page.getByRole('button',{name:'Sign out',exact:true}).waitFor();
  await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.getByRole('alert').waitFor();assert.match(await page.getByRole('alert').innerText(),/Signed out on this device, but/);assert.equal(logoutCalls,1);denyLogout=false;await page.goto('http://127.0.0.1:4184/admin');await page.getByRole('link',{name:'Sign in',exact:true}).click();await page.getByLabel('Email address').fill('tester@example.test');await page.getByLabel('Password').fill('synthetic-password');await page.getByRole('button',{name:'Sign in',exact:false}).first().click();await page.waitForURL('**/admin');await page.goto('http://127.0.0.1:4184/account');await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.waitForURL('http://127.0.0.1:4184/');assert.equal(logoutCalls,2);
  await page.goto('http://127.0.0.1:4184/admin');await page.getByRole('heading',{name:'Administrator sign in'}).waitFor();
