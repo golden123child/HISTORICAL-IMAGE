@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { authErrorMessage } from '../../lib/auth-errors';
 import { passwordRequirements, validNewPassword } from '../../lib/password-policy';
 
 type Mode = 'login' | 'register' | 'reset' | 'magic' | 'resend';
-const input = 'mt-1.5 w-full rounded-lg border border-border px-3 py-2.5 text-sm';
-const btn = 'rounded-lg bg-olive px-5 py-2.5 text-sm font-semibold text-white hover:bg-olive-light disabled:opacity-50';
+const input = 'auth-input';
+const btn = 'auth-submit';
 export function authRedirect(recovery = false, returnTo = '/'): string {
   const base = new URL(import.meta.env.BASE_URL, window.location.origin);
   const url = new URL('account', base);
@@ -14,6 +15,7 @@ export function authRedirect(recovery = false, returnTo = '/'): string {
   return url.href;
 }
 export default function AuthForm({returnTo, initialMode}: {returnTo: string; initialMode: 'login' | 'register'}) {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -47,13 +49,23 @@ export default function AuthForm({returnTo, initialMode}: {returnTo: string; ini
         setMessage('If an account exists, a password reset link has been sent.');
       }
       setPassword('');
+      if (mode === 'login' && returnTo !== '/') navigate(returnTo, { replace: true });
     } catch (err) { setError(authErrorMessage(err)); }
     finally { setBusy(false); }
   }
-  const labels: Record<Mode,string> = {login:'Sign in',register:'Create account',reset:'Reset password',magic:'Email me a sign-in link',resend:'Resend confirmation email'};
-  return <section className="rounded-xl border border-border bg-white p-7 shadow-sm"><h2 className="font-serif text-3xl">{labels[mode]}</h2><p className="mt-2 text-sm text-muted">{mode === 'register' ? 'Verify your email to activate your account.' : mode === 'reset' || mode === 'magic' || mode === 'resend' ? 'We’ll send a secure link to your email.' : 'Access your account and surveys.'}</p>
-    {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}{message && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{message}</p>}
-    <form onSubmit={submit} className="mt-6 space-y-4"><label className="block text-sm font-medium">Email<input className={input} type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>{(mode === 'login' || mode === 'register') && <label className="block text-sm font-medium">Password<input className={input} type="password" required minLength={mode === 'register' ? 6 : undefined} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />{mode === 'register' && <span className="mt-1 block text-xs text-muted">{passwordRequirements}</span>}</label>}<button className={btn} disabled={busy}>{busy ? 'Please wait…' : labels[mode]}</button></form>
-    <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-5 text-sm">{(['login','register','resend','magic','reset'] as Mode[]).filter(m => m !== mode).map(m => <button key={m} type="button" onClick={() => {setMode(m);setError('');setMessage('');setPassword('');}} className="text-olive underline underline-offset-4">{labels[m]}</button>)}</div>
+  const labels: Record<Mode,string> = {login:'Sign in',register:'Create account',reset:'Send reset link',magic:'Send sign-in link',resend:'Send confirmation link'};
+  const titles: Record<Mode,string> = {login:'Welcome back',register:'Create your account',reset:'Reset your password',magic:'Sign in by email',resend:'Confirm your email'};
+  const descriptions: Record<Mode,string> = {login:'Sign in to continue with Fieldwork Africa.',register:'Join Fieldwork Africa. We’ll send a link to verify your email.',reset:'Enter your email and we’ll send a secure link to reset your password.',magic:'Enter your email and we’ll send a secure sign-in link.',resend:'Enter your email and we’ll send another confirmation link if needed.'};
+  function switchMode(next: Mode) { setMode(next); setError(''); setMessage(''); setPassword(''); }
+  return <section className="auth-card" aria-labelledby="auth-title">
+    <p className="auth-eyebrow">YOUR FIELDWORK AFRICA ACCOUNT</p><h1 id="auth-title">{titles[mode]}</h1><p className="auth-description">{descriptions[mode]}</p>
+    {error && <p role="alert" className="auth-alert auth-alert-error">{error}</p>}{message && <p role="status" className="auth-alert auth-alert-success">{message}</p>}
+    <form onSubmit={submit} className="auth-form">
+      <label className="auth-label">Email address<input className={input} type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+      {(mode === 'login' || mode === 'register') && <label className="auth-label">Password<input className={input} type="password" required minLength={mode === 'register' ? 6 : undefined} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} />{mode === 'register' && <span className="auth-hint">{passwordRequirements}</span>}</label>}
+      {mode === 'login' && <button type="button" className="auth-text-button auth-forgot" onClick={() => switchMode('reset')}>Forgot password?</button>}
+      <button className={btn} disabled={busy}>{busy ? 'Please wait…' : labels[mode]} <span aria-hidden="true">→</span></button>
+    </form>
+    {(mode === 'login' || mode === 'register') ? <div className="auth-secondary"><p>{mode === 'login' ? 'New to Fieldwork Africa?' : 'Already have an account?'} <button type="button" className="auth-text-button" onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p><details><summary>Need help signing in?</summary><div><button type="button" className="auth-text-button" onClick={() => switchMode('resend')}>Resend confirmation email</button><button type="button" className="auth-text-button" onClick={() => switchMode('magic')}>Email me a sign-in link</button></div></details></div> : <div className="auth-secondary"><button type="button" className="auth-text-button" onClick={() => switchMode('login')}>← Back to sign in</button></div>}
   </section>;
 }

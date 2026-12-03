@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import MyProjectsPage from './pages/MyProjectsPage';
 import AccountPage from './pages/AccountPage';
+import AdminPage from './pages/AdminPage';
 import WorkspacePage from './pages/WorkspacePage';
 import ParticipatePage from './pages/ParticipatePage';
 import LegalAdminPage from './pages/LegalAdminPage';
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/earnings" element={<EarningsPage />} />
         <Route path="/payments" element={<PaymentsPage />} />
         <Route path="/account" element={<AccountPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/workspace" element={<WorkspacePage />} />
         <Route path="/participate/:id" element={<ParticipatePage />} />
         <Route path="/settings/legal" element={<LegalAdminPage />} />
