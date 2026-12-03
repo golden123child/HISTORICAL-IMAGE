@@ -3,7 +3,7 @@ import MyProjectsPage from './pages/MyProjectsPage';
 import AccountPage from './pages/AccountPage';
 import AdminPage from './pages/AdminPage';
 import WorkspacePage from './pages/WorkspacePage';
-import ParticipatePage from './pages/ParticipatePage';
+import ParticipantExperiencePage from './pages/ParticipantExperiencePage';
 import LegalAdminPage from './pages/LegalAdminPage';
 import LegalPage from './pages/LegalPage';
 import HomePage from './pages/HomePage';
@@ -23,7 +23,7 @@ export default function App() {
         <Route path="/account" element={<AccountPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/workspace" element={<WorkspacePage />} />
-        <Route path="/participate/:id" element={<ParticipatePage />} />
+        <Route path="/participate/:id" element={<ParticipantExperiencePage />} />
         <Route path="/settings/legal" element={<LegalAdminPage />} />
         <Route path="/legal/:kind" element={<LegalPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
